@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-07T00:00:00+03:00",
+  "title": "Design System: StudyQuest",
+  "extensions": {
+    "colorMeta": {
+      "sky": { "role": "secondary", "displayName": "Pinned Sky Canvas" },
+      "green": { "role": "primary", "displayName": "Emerald Action" },
+      "paper": { "role": "neutral", "displayName": "Warm Quest Cream" },
+      "navy": { "role": "neutral", "displayName": "Heading Navy" },
+      "math": { "role": "tertiary", "displayName": "Mathematics Purple" },
+      "physics": { "role": "tertiary", "displayName": "Physics Blue" },
+      "russian": { "role": "tertiary", "displayName": "Russian Rose" },
+      "science": { "role": "tertiary", "displayName": "Natural Sciences Teal" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Page Heading", "purpose": "Main heading; 30px at max-width 760px and 28px at max-width 430px." },
+      "headline": { "displayName": "Section Heading", "purpose": "Routes, achievements and guide; 23px at max-width 1250px, 24px at max-width 760px." },
+      "body": { "displayName": "Body", "purpose": "Local Nunito Sans weights 400–800 with font-display swap and font synthesis disabled." },
+      "label": { "displayName": "Supporting Label", "purpose": "Compact UI text; actual label weights vary from 500 to 800. Keep visible text at least 12 CSS px." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "css-state", "value": "0.18s", "purpose": "Navigation, button and island-label color/state changes." },
+      { "name": "css-toggle", "value": "0.2s", "purpose": "Toggle thumb and route chevron." },
+      { "name": "intro", "value": "0.65s power3.out", "purpose": "One GSAP entrance: heading y10/opacity .65; island art y15/opacity .6 with .09s stagger; rail y8/opacity .7. Clear inline properties afterward." },
+      { "name": "island-enter", "value": "0.25s power2.out", "purpose": "Pointer or keyboard focus lifts island artwork to y -5px; overwrite auto." },
+      { "name": "island-leave", "value": "0.3s power2.out", "purpose": "Pointer leave or blur returns artwork to y0." },
+      { "name": "routes-entry", "value": "0.55s power3.out", "purpose": "Once-only ScrollTrigger heading entrance, y12/opacity .7 at top 94%." },
+      { "name": "motion-disabled", "value": "prefers-reduced-motion: reduce OR studyquest-motion=off", "purpose": "Revert GSAP context, disable CSS transitions and smooth scrolling. System reduced motion also disables CSS animation. Toggle remains visibly labeled Анимация at every breakpoint; aria-pressed true means disabled." }
+    ],
+    "breakpoints": [
+      { "name": "wide-map-min", "value": "1600px" },
+      { "name": "compact-desktop-max", "value": "1250px" },
+      { "name": "stack-map-max", "value": "1050px" },
+      { "name": "horizontal-navigation-max", "value": "760px" },
+      { "name": "single-rail-max", "value": "430px" }
+    ],
+    "accessibility": {
+      "focus": "3px solid #397DB7, outline-offset 5px on links, buttons and summary",
+      "navigation": "Focus-revealed skip link; hash-driven aria-current=location; native details/summary and anchor destinations.",
+      "motion": "Visible defaults without GSAP; optional local preference storage; system reduced motion takes precedence.",
+      "semantics": "Landmarks and heading labels; decorative artwork/SVG hidden; initial XP semantic progressbar has min0 max100 now0.",
+      "verification": "Handoff checks at 1440/1024/768/390px reported no horizontal overflow or visible text below12 CSSpx; documentation pass did not repeat visual audit."
+    },
+    "assets": {
+      "illustration": "assets/images/archipelago-v2.png; built-in imagegen; green-island four-crop sprite, background-size 220% 220%, aspect-ratio 1.5",
+      "fonts": "assets/fonts/fonts.css; local Nunito Sans 400,500,600,700,800",
+      "runtime": "Plain HTML/CSS and vanilla JS; local GSAP 3.15.1 and ScrollTrigger"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Compact emerald link for choosing an island; points to the map heading.",
+      "html": "<a class=\"ds-primary\" href=\"#world-title\">Выбрать остров<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a>",
+      "css": ".ds-primary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:12px 15px;border-radius:10px;background:var(--green,#246B45);color:white;font:800 12px/1.6 'Nunito Sans',sans-serif;text-decoration:none;transition:background .18s,transform .18s}.ds-primary:hover{background:var(--green-hover,#195235);transform:translateY(-2px)}.ds-primary:active{transform:translateY(1px)}.ds-primary:focus-visible{outline:3px solid #397DB7;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none;transform:none}}"
+    },
+    {
+      "name": "Selected Navigation Link",
+      "kind": "nav",
+      "description": "Desktop selected state; compact header uses the same vocabulary.",
+      "html": "<nav aria-label=\"Основная навигация\"><a class=\"ds-nav\" href=\"#world\" aria-current=\"location\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15\"/></svg>Карта мира<span class=\"ds-dot\"></span></a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 15px;border-radius:10px;background:#E4EEDC;color:#285D35;font:700 14px/1.6 'Nunito Sans',sans-serif;text-decoration:none;transition:background .18s,color .18s}.ds-dot{width:6px;height:6px;border-radius:50%;background:#39734A;margin-left:auto}.ds-nav:hover{background:#EBF0E9;color:var(--green,#246B45)}.ds-nav:focus-visible{outline:3px solid #397DB7;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-nav{transition:none}}"
+    },
+    {
+      "name": "Subject Badge",
+      "kind": "chip",
+      "description": "Noninteractive mathematics identity badge used inside island labels and routes; it is not a filter.",
+      "html": "<span class=\"ds-subject\" aria-label=\"Математика\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M8 6v12m8-12v10q0 3 4 2\"/></svg></span>",
+      "css": ".ds-subject{display:inline-grid;place-items:center;width:34px;height:34px;color:var(--math,#7862B3);background:color-mix(in srgb,var(--math,#7862B3) 10%,#FFFFFF);border-radius:9px}"
+    },
+    {
+      "name": "Initial Progress Panel",
+      "kind": "card",
+      "refersTo": "progress",
+      "description": "Initial state only; no functioning XP earning is implied.",
+      "html": "<section class=\"ds-progress\" aria-labelledby=\"ds-progress-title\"><h2 id=\"ds-progress-title\">Твой прогресс</h2><p class=\"ds-rank\">Исследователь</p><p>Уровень 1</p><div class=\"ds-xp\"><span>До нового уровня</span><strong>0 / 100 XP</strong></div><div class=\"ds-track\" role=\"progressbar\" aria-label=\"Опыт до второго уровня\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"0\"></div><p class=\"ds-note\">Первая награда ещё впереди.</p></section>",
+      "css": ".ds-progress{padding:23px;border-radius:16px;background:var(--progress,#F9FCFD);color:var(--ink,#243746);font:400 12px/1.6 'Nunito Sans',sans-serif}.ds-progress h2{margin:0 0 25px;font-size:17px;line-height:1.25;font-weight:800}.ds-progress p{margin:0;color:var(--muted,#526975)}.ds-progress .ds-rank{font-size:14px;font-weight:800;color:var(--ink,#243746)}.ds-xp{display:flex;justify-content:space-between;gap:8px;margin-top:24px;color:var(--muted,#526975)}.ds-xp strong{font-size:13px;color:var(--navy,#193B56);font-variant-numeric:tabular-nums}.ds-track{height:7px;margin-top:9px;border-radius:7px;background:#D8E7EB}.ds-progress .ds-note{margin-top:12px}"
+    },
+    {
+      "name": "Planned Route Row",
+      "kind": "custom",
+      "refersTo": "route-list",
+      "description": "Native expandable route with a future lesson; no playable lesson action.",
+      "html": "<details class=\"ds-route\"><summary><span>Математика<small>Логика, закономерности и красивые решения</small></span><span class=\"ds-count\">2 темы</span><svg class=\"ds-chevron\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 5 7 7-7 7\"/></svg></summary><div class=\"ds-lesson\"><span>01</span><span><strong>Квадратные уравнения</strong><small>От формулы к решению</small></span><span class=\"ds-soon\">Скоро</span></div></details>",
+      "css": ".ds-route{padding:0 25px;border-radius:16px;background:var(--routes,#FBFDFD);color:var(--ink,#243746);font:400 12px/1.6 'Nunito Sans',sans-serif}.ds-route summary{display:flex;align-items:center;gap:16px;padding:21px 0;list-style:none;cursor:pointer;font-size:16px;font-weight:800}.ds-route summary::-webkit-details-marker{display:none}.ds-route small{display:block;margin-top:3px;color:var(--muted,#526975);font-size:12px;font-weight:500}.ds-route summary:hover{color:var(--green,#246B45)}.ds-route summary:focus-visible{outline:3px solid #397DB7;outline-offset:5px}.ds-count{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted,#526975);white-space:nowrap}.ds-chevron{margin-left:12px;color:#627F89;transition:transform .2s}.ds-route[open] .ds-chevron{transform:rotate(90deg)}.ds-lesson{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #E6EEF0}.ds-lesson strong{font-size:14px;font-weight:700}.ds-soon{margin-left:auto;color:#637681}@media(prefers-reduced-motion:reduce){.ds-chevron{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Острова знаний — Islands of Knowledge",
+    "overview": "A Russian educational game interface with green floating islands, a sky canvas, quiet cream surfaces and rounded, confident type. The illustrated world invites exploration; clear labels and compact supporting information keep it usable as a dashboard. This is the shipped homepage, with initial progress and planned topics only.",
+    "keyCharacteristics": ["Pinned sky and green-island identity", "Quiet cream and pale surfaces", "Rounded Nunito Sans hierarchy", "Compact native controls", "Visible defaults and optional restrained motion"],
+    "rules": [
+      { "name": "Honest State", "body": "Initial XP is zero; lessons and achievement unlocking are future features.", "section": "components" },
+      { "name": "Motion Is Optional", "body": "Keep content visible and preserve the visible animation label at compact widths. Honor system reduced motion and the saved off preference.", "section": "components" },
+      { "name": "Illustrated Depth", "body": "UI surfaces use tonal layering and borders; keep depth in artwork instead of adding panel shadows.", "section": "elevation" }
+    ],
+    "dos": ["Do preserve the pinned palette and green islands.", "Do keep keyboard focus and native semantics.", "Do retain at least 12px visible text and the Анимация label."],
+    "donts": ["Don't imply functioning lessons, earned XP or unlocked achievements.", "Don't introduce looping decorative motion.", "Don't migrate frameworks as part of routine visual extension."],
+    "limitations": "Source extraction plus supplied verification results; not an additional audit. Snippets are representative static documentation previews, not application logic. No tonal ramps are invented for the existing fixed palette."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "20 lessons and Informatics render",
+    "Lesson has material, example, three tasks and homework",
+    "Unanswered practice cannot complete lesson",
+    "Wrong answers give explanations and no XP",
+    "Daily reward creates animated flying stars",
+    "Passing grants 20 XP, daily stars and homework",
+    "Return from lesson scrolls homework heading into view",
+    "Homework draft survives refresh",
+    "Homework completion appears in separate Completed tab",
+    "Upgrade spends exactly 3 stars and adds visible garden",
+    "Upgrade persists after reload",
+    "Difficulty XP crosses level 1 into level 2 correctly",
+    "Replaying does not duplicate XP or daily rewards",
+    "Reduced motion awards progress without particles or delayed fill",
+    "Mobile home and lesson have no horizontal overflow",
+    "All earned progress persists after refresh",
+    "No uncaught browser exceptions"
+  ],
+  "errors": [],
+  "qaProfile": "C:\\Users\\cl\\Documents\\Codex\\2026-11-19\\studyquest-work\\work\\e2e-profile-1795178396480",
+  "note": "Isolated test profile; no real learner progress was changed."
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#DFF3FF">
+  <meta name="description" content="StudyQuest — карта твоих учебных приключений. Выбирай остров и исследуй школьные предметы.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <title>Карта мира — StudyQuest</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="courses.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="animations.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к карте</a>
+  <svg aria-hidden="true" class="icon-library" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3M6 12h3m6 0h3"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 2v5m-4 2h8"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .5-1.5 1-1.5 2m0 3h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 14 0v11c-5 4-9-4-14 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 7h8M3 12h5M3 17h8m4-13 6 8-6 8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+    <symbol id="i-atom" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C8 2 2 9 6 16c7 5 14-1 14-13ZM4 21l11-11"/></symbol>
+    <symbol id="i-math" viewBox="0 0 24 24"><path d="M4 6h16M8 6v12m8-12v10q0 3 4 2"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24"><path d="m3 21 12-12M7 17C3 8 13 1 21 3c2 8-5 18-14 14Zm6-6 5 1M9 15l6 1"/></symbol>
+  <symbol id="i-computer" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m-3-14-2 2 2 2m6-4 2 2-2 2"/></symbol></defs></svg>
+
+  <aside class="sidebar" aria-label="Боковая панель">
+    <a class="brand" href="#world" aria-label="StudyQuest — карта мира"><span class="brand-emblem"><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg></span><span>StudyQuest<span class="brand-subtitle">Острова знаний</span></span></a>
+    <nav class="side-nav" aria-label="Основная навигация">
+      <a class="nav-link is-active" href="#world" aria-label="Карта мира"><svg aria-hidden="true" class="icon"><use href="#i-map"/></svg><span class="nav-full">Карта мира</span><span class="nav-short" aria-hidden="true">Карта</span><span class="nav-dot"></span></a>
+      <a class="nav-link" href="#routes" aria-label="Мои предметы"><svg aria-hidden="true" class="icon"><use href="#i-book"/></svg><span class="nav-full">Мои предметы</span><span class="nav-short" aria-hidden="true">Уроки</span></a>
+      <a class="nav-link" href="#homework" aria-label="Домашние задания"><svg aria-hidden="true" class="icon"><use href="#i-book"/></svg><span class="nav-full">Домашние задания</span><span class="nav-short" aria-hidden="true">Домашнее</span><span class="nav-count" data-homework-count>0</span></a><a class="nav-link" href="#upgrades" aria-label="Улучшить мир"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg><span class="nav-full">Улучшить мир</span><span class="nav-short" aria-hidden="true">Мир</span></a><a class="nav-link" href="#achievements" aria-label="Достижения"><svg aria-hidden="true" class="icon"><use href="#i-cup"/></svg><span class="nav-full">Достижения</span><span class="nav-short" aria-hidden="true">Награды</span></a>
+    </nav>
+    <div class="sidebar-bottom"><div class="explorer-note"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg><p>У каждого открытия<br>есть своё начало.</p></div><a class="nav-link" href="#guide"><svg aria-hidden="true" class="icon"><use href="#i-help"/></svg><span>Как играть</span></a><span class="sidebar-footer">Твой мир становится больше.</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">Мир знаний <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg><span>Карта островов</span></div><a href="#upgrades" class="star-wallet" aria-label="Звёзды для улучшения мира"><svg aria-hidden="true" class="icon"><use href="#i-star"/></svg><strong data-stars>0</strong><span>звёзд</span></a><a class="player-link" href="#progress" aria-label="Прогресс исследователя"><span class="player-name">Исследователь<small>Уровень <span data-level>1</span></small></span><span class="avatar"><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg></span></a></header>
+    <main id="main">
+      <noscript><p class="storage-warning">Для прохождения уроков включи JavaScript в браузере.</p></noscript><p class="storage-warning" id="storage-warning" hidden></p><section class="lesson-panel" id="lesson-panel" hidden aria-label="Открытый урок"></section>
+<section class="world" id="world" aria-labelledby="world-title">
+        <div class="page-heading"><div><h1 id="world-title">Куда отправимся сегодня?</h1><p>Выбери остров. Начни с того, что тебе интересно.</p></div><span class="world-badge"><span></span> 4 предмета · 20 уроков</span></div>
+        <div class="explore-grid">
+          <div class="map-panel">
+            <div class="map-toolbar"><span><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg> Архипелаг знаний</span><button class="motion-toggle" type="button" aria-pressed="false" aria-label="Отключить анимацию"><svg aria-hidden="true" class="icon"><use href="#i-motion"/></svg><span>Анимация</span><span class="toggle-track"></span></button></div>
+            <div class="map-scene" aria-label="Выбор школьного предмета">
+              <svg class="travel-path" viewBox="0 0 800 600" aria-hidden="true"><path d="M195 170C420 50 640 140 600 330S280 590 190 410 90 230 195 170Z"/></svg>
+              <div class="cloud cloud-a" aria-hidden="true"></div><div class="cloud cloud-b" aria-hidden="true"></div><div class="cloud cloud-c" aria-hidden="true"></div>
+              <a class="island math" href="#math-topics" data-subject="math"><span class="island-picture" aria-hidden="true"><span class="island-decor garden"><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg></span><span class="island-decor flags"><svg aria-hidden="true" class="icon"><use href="#i-flag"/></svg></span><span class="island-decor beacon"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg></span></span><span class="island-label"><span class="subject-icon"><svg aria-hidden="true" class="icon"><use href="#i-math"/></svg></span><span>Математика</span><svg aria-hidden="true" class="icon island-arrow"><use href="#i-arrow"/></svg></span></a>
+              <a class="island physics" href="#physics-topics" data-subject="physics"><span class="island-picture" aria-hidden="true"><span class="island-decor garden"><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg></span><span class="island-decor flags"><svg aria-hidden="true" class="icon"><use href="#i-flag"/></svg></span><span class="island-decor beacon"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg></span></span><span class="island-label"><span class="subject-icon"><svg aria-hidden="true" class="icon"><use href="#i-atom"/></svg></span><span>Физика</span><svg aria-hidden="true" class="icon island-arrow"><use href="#i-arrow"/></svg></span></a>
+              <a class="island russian" href="#russian-topics" data-subject="russian"><span class="island-picture" aria-hidden="true"><span class="island-decor garden"><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg></span><span class="island-decor flags"><svg aria-hidden="true" class="icon"><use href="#i-flag"/></svg></span><span class="island-decor beacon"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg></span></span><span class="island-label"><span class="subject-icon"><svg aria-hidden="true" class="icon"><use href="#i-feather"/></svg></span><span>Русский язык</span><svg aria-hidden="true" class="icon island-arrow"><use href="#i-arrow"/></svg></span></a>
+              <a class="island science" href="#informatics-topics" data-subject="informatics"><span class="island-picture" aria-hidden="true"><span class="island-decor garden"><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg><svg aria-hidden="true" class="icon"><use href="#i-leaf"/></svg></span><span class="island-decor flags"><svg aria-hidden="true" class="icon"><use href="#i-flag"/></svg></span><span class="island-decor beacon"><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg></span></span><span class="island-label"><span class="subject-icon"><svg aria-hidden="true" class="icon"><use href="#i-computer"/></svg></span><span>Информатика</span><svg aria-hidden="true" class="icon island-arrow"><use href="#i-arrow"/></svg></span></a>
+            </div>
+            <div class="map-bottom"><span><svg aria-hidden="true" class="icon"><use href="#i-map"/></svg> Большое путешествие начинается с одного острова</span><a href="#routes">Все темы <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></a></div>
+          </div>
+          <aside class="journey-rail" aria-label="Твоё путешествие">
+            <section class="progress-panel" id="progress" aria-labelledby="progress-title"><div class="rail-heading"><h2 id="progress-title">Твой уровень</h2><svg aria-hidden="true" class="icon"><use href="#i-spark"/></svg></div><div class="rank"><span class="rank-medal"><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg></span><div><strong>Исследователь</strong><p>Уровень <span data-level>1</span></p></div></div><div class="xp-label"><span>До нового уровня</span><strong><span data-xp-current>0</span> / <span data-xp-threshold>100</span> XP</strong></div><div class="xp-track" data-xp-bar role="progressbar" aria-label="Прогресс уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-xp-fill></span></div><p class="progress-note"><span data-completed-count>0</span> из 20 уроков пройдено</p></section><section class="goals-panel"><div class="rail-heading"><h2>Цели дня</h2><svg aria-hidden="true" class="icon"><use href="#i-flag"/></svg></div><p class="daily-date" data-daily-date></p><div data-goals></div><p class="goals-footnote">Звёзды начисляются автоматически. Новые цели — каждый день.</p></section><div class="rail-tip"><svg aria-hidden="true" class="icon"><use href="#i-book"/></svg><p>Теория, практика и финальное испытание — в каждой теме.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="routes" id="routes" aria-labelledby="routes-title"><div class="section-heading"><div><h2 id="routes-title">Твои учебные маршруты</h2><p>Пять разных тем на каждом острове. Выбирай сложность и учись в своём темпе.</p></div><span class="content-status">20 уроков · 4 уровня сложности</span></div><div class="route-list" id="course-list"></div></section>
+<section class="homework-section" id="homework" aria-labelledby="homework-title"><div class="section-heading"><div><h2 id="homework-title">Домашние задания</h2><p>После урока здесь появляется самостоятельная работа. Ответы и черновики сохраняются.</p></div></div><div class="filter-buttons" role="group" aria-label="Фильтр домашних заданий"><button type="button" data-hw-filter="pending" aria-pressed="true">К выполнению</button><button type="button" data-hw-filter="done" aria-pressed="false">Выполненные</button></div><div id="homework-list"></div></section>
+<section class="upgrades-section" id="upgrades" aria-labelledby="upgrades-title"><div class="section-heading"><div><h2 id="upgrades-title">Твой мир становится ярче</h2><p>Выполняй цели дня, собирай звёзды и украшай острова.</p></div><span class="shop-balance"><svg aria-hidden="true" class="icon"><use href="#i-star"/></svg> <strong data-stars>0</strong> звёзд</span></div><div class="upgrade-grid" id="upgrade-list"></div></section>
+<section class="achievements" id="achievements" aria-labelledby="achievements-title"><div class="section-heading"><div><h2 id="achievements-title">Твои достижения</h2><p>Каждый пройденный урок — новое открытие.</p></div><span class="achievement-total" id="achievement-total">0 из 3 наград</span></div><div class="achievement-list" id="achievement-list"></div></section>
+<section class="guide" id="guide" aria-labelledby="guide-title"><div class="section-heading"><div><h2 id="guide-title">Как проходит приключение</h2><p>Один маршрут — три шага к новым знаниям.</p></div></div><ol class="steps"><li><span>1</span><div><h3>Разберись в теме</h3><p>Короткая теория и понятный пример помогут вспомнить главное.</p></div></li><li><span>2</span><div><h3>Проверь себя</h3><p>Решай задания, используй подсказки и разбирай ошибки.</p></div></li><li><span>3</span><div><h3>Пройди испытание</h3><p>Ответь на задания, получи опыт и выполни домашнюю работу.</p></div></li></ol></section>
+    </main>
+    <footer class="footer"><span>StudyQuest</span><p>Исследуй. Пробуй. Открывай.</p><a href="#world">Вернуться к карте <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></a></footer>
+  </div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div></body>
+</html>
+
+
+

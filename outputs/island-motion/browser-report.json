@@ -1,0 +1,31 @@
+{
+  "checks": [
+    "Exactly four map islands; no duplicate subject section or animation slider",
+    "Map islands float and clouds drift over time",
+    "Offscreen ambient motion pauses",
+    "Homework is absent from the map and goals cannot bypass island selection",
+    "Only selected island moves; homework button exists only inside it",
+    "Click opens five levels, theory, practice and homework inside the island",
+    "Levels switch inline without navigating to another page",
+    "Practice rejects empty or wrong answers without awarding XP",
+    "Lesson fills XP bar and unlocks inline homework",
+    "Homework button stays in island; draft and completed homework persist",
+    "Extra problem awards daily stars once, animates stars and shows explanation",
+    "Shop improves only selected island and immediately shows its decoration",
+    "Hard-question goal counts three distinct answers; replay cannot duplicate XP or stars",
+    "XP animation crosses level boundary correctly",
+    "OS reduced motion removes all ambient loops immediately",
+    "Mobile map, five levels and varied extra task fit without horizontal overflow",
+    "Three mobile navigation actions; homework lives inside the island",
+    "Ordering exercise renders labelled step controls and checks the sequence",
+    "Island layout fits intermediate desktop and tablet widths",
+    "Every subject exposes exactly five inline levels through its own island",
+    "Legacy lesson URLs cannot bypass island choice; saved world survives reload",
+    "Motion resumes after preference change without accumulating loops or homework controls",
+    "Lessons and inline homework remain usable if GSAP cannot load",
+    "No uncaught browser exceptions"
+  ],
+  "errors": [],
+  "qaProfile": "C:\\Users\\cl\\Documents\\Codex\\2026-11-21\\studyquest-motion\\work\\e2e-profile-1795242535339",
+  "note": "Isolated test profile; no real learner progress was changed."
+}

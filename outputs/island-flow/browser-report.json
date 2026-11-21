@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Exactly four map islands; no duplicate subject section or animation slider",
+    "Homework and daily goals require clicking an island first",
+    "Click opens five levels, theory, practice and homework inside the island",
+    "Levels switch inline without navigating to another page",
+    "Practice rejects empty or wrong answers without awarding XP",
+    "Lesson fills XP bar and unlocks inline homework",
+    "Homework button stays in island; draft and completed homework persist",
+    "Extra problem awards daily stars once, animates stars and shows explanation",
+    "Shop improves only selected island and immediately shows its decoration",
+    "Hard-question goal counts three distinct answers; replay cannot duplicate XP or stars",
+    "XP animation crosses level boundary correctly",
+    "Automatic animation respects operating-system reduced motion",
+    "Mobile map, five levels and varied extra task fit without horizontal overflow",
+    "All four mobile navigation actions stay visible",
+    "Ordering exercise renders labelled step controls and checks the sequence",
+    "Island layout fits intermediate desktop and tablet widths",
+    "Every subject exposes exactly five inline levels through its own island",
+    "Legacy lesson URLs cannot bypass island choice; saved world survives reload",
+    "No uncaught browser exceptions"
+  ],
+  "errors": [],
+  "qaProfile": "C:\\Users\\cl\\Documents\\Codex\\2026-11-20\\studyquest-islands\\work\\e2e-profile-1795184849078",
+  "note": "Isolated test profile; no real learner progress was changed."
+}
