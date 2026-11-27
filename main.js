@@ -1,8 +1,13 @@
 /* Всё обучение живёт внутри выбранного острова. Переходов на страницы уроков нет. */
-(() => {
+(async () => {
   'use strict';
   const C=window.StudyQuestCourses,G=window.StudyQuestGame,A=window.StudyQuestAnimations;
-  const KEY='studyquest-game-v1', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const account=window.StudyQuestAccount;
+  if(account)await account.ready;
+  const KEY=account?.progressKey||'studyquest-game-v1', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  function guestAction(action,anchor=null){
+    if(account&&!account.account)document.dispatchEvent(new CustomEvent('studyquest:guest-action',{detail:{action,anchor}}));
+  }
   const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const subjectOf=id=>C.subjects.find(s=>s.id===id),lessonOf=id=>C.lessons.find(l=>l.id===id),diff=l=>C.difficulty[l.difficulty];
@@ -44,16 +49,18 @@
     return `<section class="bonus-card"><div class="level-content-heading"><h3 id="bonus-title" tabindex="-1">${esc(task.title)}</h3><p>Дополнительная задача острова · обновляется каждый день</p></div><p>${esc(task.question)}</p><form id="bonus-form" data-bonus="${task.id}">${fields}<p id="bonus-status" role="status" aria-live="polite">${done?'Верно! '+esc(task.explanation):''}</p><button class="button button-primary" type="submit" ${done?'disabled':''}>${done?'Сегодня решено':'Проверить задачу'} ${icon('check')}</button></form><p class="field-hint">Дополнительные задачи помогают выполнять цели дня. Опыт начисляется за основные уровни.</p></section>`;
   }
   function renderDecor(){const tier=state.upgrades[selected],cost=G.upgradeCosts[tier],can=tier<3&&state.stars>=cost;return `<section class="island-decor-shop"><div class="level-content-heading"><h3 tabindex="-1" id="decor-title">Укрась этот остров</h3><p>Текущий уровень острова: ${tier+1}. Баланс: ${state.stars} звёзд.</p></div><ol class="upgrade-steps">${G.upgradeNames.map((name,i)=>`<li class="${i<tier?'purchased':''}">${icon(i<tier?'check':'spark')}<span>${name}</span><span>${G.upgradeCosts[i]} ${icon('star')}</span></li>`).join('')}</ol><p class="decor-description">Сад добавляет зелень, флаги отмечают открытия, а маяк освещает вершину. Украшения остаются на карте.</p><button type="button" class="button ${can?'button-primary':'button-muted'}" data-upgrade="${selected}" ${can?'':'disabled'}>${tier===3?'Все улучшения открыты':`Добавить «${G.upgradeNames[tier]}» за ${cost} звёзд`}</button><p class="upgrade-hint">${tier===3?'Остров полностью украшен.':can?'Готово к покупке.':`Не хватает ${cost-state.stars} звёзд. Их дают цели дня.`}</p>${tier<3?'<button class="text-button" data-island-mode="bonus" type="button">Решить дополнительную задачу</button>':''}</section>`;}
-  function renderContent(){if(!selected)return;$('#island-content').innerHTML=mode==='bonus'?renderBonus():mode==='decor'?renderDecor():renderLevel();$$('[data-island-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.islandMode===mode&&activeTool!=='homework')));$$('.island-homework-button').forEach(b=>b.setAttribute('aria-pressed',String(activeTool==='homework')));renderLevels();A.paintXp(G.totalXp(state));A.content();}
+  function renderContent(){if(!selected)return;$('#island-content').innerHTML=mode==='bonus'?renderBonus():mode==='decor'?renderDecor():renderLevel();$$('[data-island-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.islandMode===mode&&activeTool!=='homework')));$$('.island-homework-button').forEach(b=>b.setAttribute('aria-pressed',String(activeTool==='homework')));renderLevels();A.paintXp(G.totalXp(state));A.content();
+    if(mode==='levels')window.StudyQuestHomework?.mount(levelId,$('.homework-preview'),Boolean(state.completed[levelId]));
+  }
   function action(name){if(name==='map'){closeIsland();return;}if(!requireIsland())return;
     if(name==='homework'){const assigned=C.lessons.filter(l=>l.subject===selected&&state.homework[l.id]);levelId=assigned.find(l=>!state.homework[l.id].submittedAt)?.id||(state.homework[levelId]?levelId:assigned[0]?.id)||levelId;mode='levels';activeTool='homework';renderContent();scrollToEl($('#lesson-homework-title'));$('#lesson-homework-title').focus({preventScroll:true});}
     else{mode=name==='decor'?'decor':name==='bonus'?'bonus':'levels';activeTool=mode==='decor'?'decor':'map';if(name==='hard')levelId=C.lessons.find(l=>l.subject===selected&&l.difficulty>=3).id;renderContent();scrollToEl(innerWidth>760?$('#island-interior'):$('#island-content'));}
     $$('.island-homework-button').forEach(b=>b.setAttribute('aria-pressed',String(activeTool==='homework')));updateNav();
   }
   document.addEventListener('click',event=>{
-    const island=event.target.closest('.island');if(island){event.preventDefault();openIsland(island.dataset.subject);return;}
+    const island=event.target.closest('.island');if(island){event.preventDefault();openIsland(island.dataset.subject);guestAction('island:'+island.dataset.subject,$('.island-heading'));return;}
     const control=event.target.closest('[data-action]');if(control){event.preventDefault();action(control.dataset.action);return;}
-    const level=event.target.closest('[data-level-choice]');if(level){A.stop();levelId=level.dataset.levelChoice;mode='levels';activeTool='map';renderContent();updateNav();scrollToEl($('#level-title'));$('#level-title').focus({preventScroll:true});return;}
+    const level=event.target.closest('[data-level-choice]');if(level){A.stop();levelId=level.dataset.levelChoice;mode='levels';activeTool='map';renderContent();updateNav();scrollToEl($('#level-title'));$('#level-title').focus({preventScroll:true});guestAction('level:'+levelId);return;}
     const tab=event.target.closest('[data-island-mode]');if(tab){action(tab.dataset.islandMode);return;}
     const goal=event.target.closest('[data-goal-action]');if(goal){action(goal.dataset.goalAction);return;}
     const buy=event.target.closest('[data-upgrade]');if(buy&&!buy.disabled){try{const result=G.buy(state,selected);save();renderGlobals();renderContent();A.upgrade(selected);notify(`${result.name}: остров улучшен. Потрачено ${result.cost} звёзд.`);rewards(result.awarded,$('#island-content'));}catch(error){notify(error.message);}return;}
@@ -67,13 +74,13 @@
       const answers=l.questions.map((_,i)=>practice.querySelector(`input[name="q${i}"]:checked`));if(answers.some(a=>!a)){$('#practice-status').textContent='Выбери ответ на каждый вопрос.';practice.querySelector(`input[name="q${answers.findIndex(a=>!a)}"]`).focus();return;}
       s.attempts++;const correct=[];l.questions.forEach((q,i)=>{const ok=+answers[i].value===q.correct;s.answers[i]=+answers[i].value;if(ok)correct.push(i);$(`#question-${i}`).classList.toggle('is-correct',ok);$(`#question-${i}`).classList.toggle('is-wrong',!ok);$(`#feedback-${i}`).textContent=(ok?'Верно. ':'Пока неверно. ')+q.explanation;});
       const practiceRewards=G.recordAnswers(state,l.id,correct);
-      if(correct.length<3){save();renderGlobals();$('#practice-status').textContent=`Верно ${correct.length} из 3. Исправь ответы и попробуй ещё раз.`;A.feedback(practice,false);rewards(practiceRewards,practice);return;}
-      s.passed=true;const result=G.complete(state,l.id,s.attempts===1);result.awarded=[...practiceRewards,...result.awarded];s.result=result;save();renderGlobals(result.before);renderContent();const panel=$('#lesson-result');scrollToEl(panel,true);$('#result-title').focus({preventScroll:true});A.xp(result.before,result.after);A.celebrate(panel);rewards(result.awarded,panel);return;
+      if(correct.length<3){save();renderGlobals();$('#practice-status').textContent=`Верно ${correct.length} из 3. Исправь ответы и попробуй ещё раз.`;A.feedback(practice,false);rewards(practiceRewards,practice);guestAction('practice:'+l.id,practice.closest('.practice-card'));return;}
+      s.passed=true;const result=G.complete(state,l.id,s.attempts===1);result.awarded=[...practiceRewards,...result.awarded];s.result=result;save();renderGlobals(result.before);renderContent();const panel=$('#lesson-result');scrollToEl(panel,true);$('#result-title').focus({preventScroll:true});A.xp(result.before,result.after);A.celebrate(panel);rewards(result.awarded,panel);guestAction('practice:'+l.id,panel);return;
     }
     const bonus=event.target.closest('[data-bonus]');if(bonus){event.preventDefault();const task=window.StudyQuestChallenges.find(t=>t.id===bonus.dataset.bonus);const value=task.type==='multi'?[...bonus.querySelectorAll('input[name="choice"]:checked')].map(i=>+i.value):task.type==='order'?task.options.map((_,i)=>bonus.elements['step'+i].value):bonus.elements.answer.value;
       if(task.type==='multi'&&!value.length){$('#bonus-status').textContent='Выбери хотя бы один вариант.';return;}
-      const result=G.solveBonus(state,task.id,value);if(!result.correct){$('#bonus-status').textContent='Пока неверно. Попробуй другой ответ — подсказки есть в материалах уровней.';A.feedback(bonus,false);return;}
-      save();renderGlobals();renderContent();rewards(result.awarded,$('#island-content'));return;
+      const result=G.solveBonus(state,task.id,value);if(!result.correct){$('#bonus-status').textContent='Пока неверно. Попробуй другой ответ — подсказки есть в материалах уровней.';A.feedback(bonus,false);guestAction('bonus:'+task.id,bonus.closest('.bonus-card'));return;}
+      save();renderGlobals();renderContent();rewards(result.awarded,$('#island-content'));guestAction('bonus:'+task.id,$('.bonus-card'));return;
     }
     const homework=event.target.closest('[data-homework]');if(homework){event.preventDefault();try{G.saveDraft(state,homework.dataset.homework,homework.elements.answer.value);const result=G.submitHomework(state,homework.dataset.homework);save();renderGlobals();renderContent();scrollToEl($('#lesson-homework-title'));notify('Домашняя работа сохранена как выполненная.');rewards(result.awarded,$('#island-content'));}catch(error){homework.querySelector('[data-hw-error]').textContent=error.message;homework.elements.answer.focus();}}
   });

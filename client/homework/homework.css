@@ -1,0 +1,24 @@
+.review-account-link { display: inline-flex; align-items: center; }
+.homework-delivery { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+.homework-delivery h4 { font-size: 18px; margin-bottom: 8px; }
+.homework-status { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.homework-status:empty, .review-note:empty, .review-answer:empty, .homework-files:empty { display: none; }
+.homework-files { padding-left: 22px; margin: 6px 0 10px; }
+.homework-files a { text-decoration: underline; color: var(--green-hover); overflow-wrap: anywhere; }
+.review-note, .review-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-page { width: min(760px, 100%); margin: 0 auto; padding: 26px 22px 68px; }
+.review-page h1 { margin: 12px 0 18px; font-size: clamp(25px, 4vw, 36px); }
+.review-return { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 800; }
+.review-return:hover { text-decoration: underline; }
+.review-list { display: grid; gap: 10px; }
+.review-card { background: #fbfdfb; border: 1px solid var(--line); border-radius: 12px; }
+.review-card summary { padding: 14px 18px; cursor: pointer; overflow-wrap: anywhere; }
+.review-card summary span { display: block; font-size: 13px; color: var(--muted); }
+.review-content { padding: 0 18px 18px; }
+.review-fields { display: grid; gap: 10px; }
+.review-fields label { display: grid; gap: 5px; font-weight: 800; }
+.review-fields input, .review-fields textarea { max-width: 100%; min-width: 0; font: inherit; }
+.review-fields input { min-height: 44px; padding: 8px 0; }
+.review-fields textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #90aeb9; resize: vertical; }
+.review-fields button { justify-self: start; min-height: 44px; border: 0; }
+.review-pages { display: flex; gap: 8px; margin-top: 16px; }
