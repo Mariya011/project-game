@@ -28,6 +28,7 @@
 @media (max-width: 760px) {
   .homework-send-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .homework-send-form > p { grid-column: 1 / -1; }
+  .homework-send-form > .field-hint { margin-top: 0; }
   .homework-file-control, .homework-send-form > button[type="submit"] {
     width: 100%;
     min-height: 48px;

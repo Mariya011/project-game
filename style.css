@@ -56,6 +56,7 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 .sidebar-footer { display: block; font-size: 12px; margin: 18px 14px 0; color: #5C6E61; }
 .workspace { margin-left: var(--sidebar-width); }
 .topbar { min-height: 89px; display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; border-bottom: 1px solid #D4E5EB; }
+.topbar-brand, .level-content-heading .lesson-practice-link { display: none; }
 .breadcrumb { display: flex; align-items: center; gap: 13px; font-size: 13px; color: var(--muted); }
 .breadcrumb>.icon { width: 14px; height: 14px; color: #76909A; }
 .breadcrumb>span { color: var(--ink); font-weight: 700; }
@@ -245,14 +246,18 @@ html.motion-off *, html.motion-off *:before, html.motion-off *:after { transitio
 .nav-short { display: none; }
 #result-title:focus { outline: 2px solid #86B795; outline-offset: 6px; border-radius: 4px; }
 @media (max-width:760px) {
-  body { padding-bottom: 84px; }
-  .sidebar { padding-bottom: 16px; }.sidebar .brand { margin-bottom: 0; }
-  .side-nav { position: fixed; z-index: 60; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); background: #FBFCF6; border-top: 1px solid #CADCCE; gap: 3px; overflow: visible; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .sidebar { padding: 0; }.sidebar .brand { display: none; }
+  .side-nav { position: fixed; z-index: 60; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); background: #FBFCF6; border-top: 1px solid #CADCCE; gap: 3px; overflow: visible; }
   .side-nav .nav-link { position: relative; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 2px; min-height: 59px; font-size: 12px; line-height: 1.2; border-radius: 9px; }
   .side-nav .nav-full { display: none; }.side-nav .nav-short { display: block; }.side-nav .nav-link .icon { display: block; width: 20px; height: 20px; }
   .nav-count { position: absolute; top: 2px; right: 7px; font-size: 12px; min-width: 18px; padding: 2px 4px; background: #D7E6CE; }
-  .breadcrumb { max-width: none; white-space: nowrap; font-size: 12px; gap: 6px; }
-  .breadcrumb>.icon { width: 12px; height: 12px; }.toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .topbar { min-height: 60px; padding: 8px clamp(12px, 5vw, 20px); gap: 8px; }
+  .breadcrumb { display: none; }
+  .topbar-brand { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--navy); font-size: 18px; font-weight: 800; }
+  .topbar-brand .icon { color: var(--green); }
+  .topbar .star-wallet { flex-shrink: 0; }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 
 /* Уровни и задания находятся внутри единственного выбранного острова. */
@@ -292,12 +297,19 @@ html.motion-off *, html.motion-off *:before, html.motion-off *:after { transitio
 @media (min-width:1051px) { .journey-rail { position: sticky; top: 104px; max-height: calc(100vh - 116px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8FAF9C transparent; } }
 @media (max-width:1250px) and (min-width:1051px) { .island-columns { grid-template-columns: 140px minmax(0,1fr); gap: 14px; }.island-interior { padding-inline: 18px; }.island-content .material-card,.island-content .practice-card,.island-content .homework-preview,.island-content .lesson-result,.bonus-card,.island-decor-shop { padding: 18px; } }
 @media (max-width:760px) {
- .side-nav { grid-template-columns: repeat(4,minmax(0,1fr)); }
  .island-interior { padding: 0 20px 26px; }.island-heading-row { margin-top: 10px; }.selected-art,.selected-art .island-picture { width: 95px; }
- .island-heading h2 { font-size: 27px; }.island-tabs { gap: 6px; }.island-tabs button { font-size: 12px; padding-inline: 10px; }
- .island-columns { grid-template-columns: 1fr; gap: 24px; padding-top: 20px; }.island-levels { gap: 6px; grid-template-columns: 1fr; }.level-choice { min-height: 56px; padding: 10px 12px; gap: 12px; }.level-choice strong { font-size: 14px; }.level-choice small { margin-top: 2px; }
+ .island-heading h2 { font-size: 27px; overflow-wrap: anywhere; }
+ .island-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ .island-tabs button { min-width: 0; min-height: 48px; padding: 8px 6px; font-size: 12px; line-height: 1.25; }
+ .island-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 16px; }
+ .island-levels { gap: 4px; }.level-choice { min-height: 52px; padding: 8px 10px; gap: 10px; }.level-choice strong { font-size: 14px; }.level-choice small { margin-top: 1px; }
  .island-content .material-card,.island-content .practice-card,.island-content .homework-preview,.island-content .lesson-result,.bonus-card,.island-decor-shop { padding: 20px 16px; }.level-content-heading h3 { font-size: 25px; }.island-content .question legend { font-size: 15px; }.island-content .material-card>p { font-size: 15px; }
  .order-option { align-items: flex-start; }.island-content .button { min-height: 48px; }.island-content .upgrade-steps li { gap: 6px; font-size: 12px; }
+ .level-content-heading .lesson-practice-link { display: inline-flex; text-decoration: none; }
+ .homework-form textarea { font-size: 16px; }
+ .homework-form .button { width: 100%; justify-content: center; }
+ .homework-form .field-hint { margin-top: 0; }
+ .homework-form .form-error:empty { display: none; }
 }
 /* На планшете тексту остаётся полная ширина острова. */
 @media (min-width:761px) and (max-width:900px) {
@@ -310,6 +322,7 @@ html.motion-off *, html.motion-off *:before, html.motion-off *:after { transitio
 .island-homework-button>.icon { width: 17px; height: 17px; }.island-homework-button .nav-count { position: static; margin-left: 0; }
 .island-drift { display: block; width: 100%; max-width: 300px; will-change: transform; }
 @media (min-width:1600px) { .island-drift { max-width: 420px; } }
-@media (max-width:760px) { .side-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }.island-tabs button { flex: 1 1 auto; }.island-tabs .island-homework-button { justify-content: center; }.island-homework-button .nav-count { min-width: 18px; padding: 2px 4px; } }
+@media (max-width:760px) { .island-tabs .island-homework-button { justify-content: center; gap: 4px; }.island-homework-button .nav-count { min-width: 18px; padding: 2px 4px; } }
+@media (max-width:360px) { .island-tabs .island-homework-button > .icon { display: none; } }
 @media (prefers-reduced-motion:reduce) { .island-drift { will-change: auto; } }
 .island-homework-button .nav-count { color: #265335; }

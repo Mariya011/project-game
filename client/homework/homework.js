@@ -125,9 +125,9 @@
         </label>
         <p class="homework-file-names" role="status"></p>
         <p id="homework-file-hint" class="field-hint">До четырёх PDF, PNG или JPG по 10 МБ, всего до 16 МБ. Если отправляешь фото, пиши разборчиво и сними страницу целиком.</p>
-        <p>Можно приложить файлы, отправить текст из поля «Твоё решение» или добавить и то и другое.</p>
+        <p>Можно отправить текст из поля «Твоё решение», файл или оба варианта.</p>
         ${autoReview ? '<p>StudyQuest проверит работу автоматически. Разбор придёт на подтверждённую почту.</p>' : ''}
-        <button class="button button-primary" type="submit">Отправить на проверку</button>
+        <button class="button button-primary" type="submit">Отправить работу</button>
         <p class="homework-status" role="status"></p>
       </form>`;
     const form = panel.querySelector('form');
