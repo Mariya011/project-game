@@ -1,6 +1,7 @@
 const express = require('express');
 const { randomUUID } = require('node:crypto');
 const { transaction } = require('../database/accounts.cjs');
+const { createReviewDelivery } = require('./delivery.cjs');
 const { lessons } = require('../../courses.js');
 
 const MiB = 1024 * 1024;
@@ -46,7 +47,7 @@ function readText(value) {
   return value.trim();
 }
 
-function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
+function createHomework({ db, accountFor, canReview, sendReview, mailMode, autoReview }) {
   const router = express.Router();
   const ownWork = db.prepare('SELECT * FROM homework WHERE account_id = ? AND lesson_id = ?');
   const byId = db.prepare(`
@@ -54,10 +55,9 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
   `);
   const fileInfo = db.prepare('SELECT id, name, kind FROM homework_files WHERE homework_id = ? ORDER BY rowid');
   const saveFile = db.prepare('INSERT INTO homework_files VALUES (?, ?, ?, ?, ?, ?)');
-  const readReviewFiles = db.prepare(`
-    SELECT name, media_type, content FROM homework_files WHERE homework_id = ? AND kind = 'review' ORDER BY rowid
-  `);
-  const setMailState = db.prepare('UPDATE homework SET email_state = ? WHERE id = ?');
+  const checkPhase = db.prepare('SELECT phase FROM homework_checks WHERE homework_id = ?');
+  const enqueue = db.prepare('INSERT INTO homework_checks(homework_id) VALUES (?)');
+  const deliver = createReviewDelivery({ db, sendReview });
 
   function workView(row) {
     const files = fileInfo.all(row.id);
@@ -65,6 +65,8 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
       id: row.id, lesson: lessonTitles.get(row.lesson_id),
       submittedAt: row.submitted_at, reviewedAt: row.reviewed_at,
       note: row.review_note, emailState: row.email_state,
+      reviewSource: row.reviewed_at ? (row.reviewed_by ? 'teacher' : 'automatic') : null,
+      checkPhase: checkPhase.get(row.id)?.phase ?? null,
       submittedFiles: files.filter(file => file.kind === 'submission'),
       reviewedFiles: files.filter(file => file.kind === 'review')
     };
@@ -97,7 +99,7 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
 
   router.get('/lessons/:lessonId', (req, res) => {
     const work = ownWork.get(req.account.id, lessonId(req));
-    res.json({ work: work ? workView(work) : null });
+    res.json({ work: work ? workView(work) : null, autoReview: Boolean(autoReview) });
   });
 
   router.post('/lessons/:lessonId', json, validateBody, (req, res) => {
@@ -112,6 +114,7 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
       db.prepare('INSERT INTO homework(id, account_id, lesson_id, answer, submitted_at) VALUES (?, ?, ?, ?, ?)')
         .run(id, req.account.id, lesson, answer, Date.now());
       saveFiles(id, 'submission', files);
+      if (autoReview) enqueue.run(id);
     });
     res.status(201).json({ work: workView(byId.get(id)) });
   });
@@ -138,29 +141,6 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
     })) });
   });
 
-  async function deliver(id) {
-    const row = byId.get(id);
-    const claimed = db.prepare(`
-      UPDATE homework SET email_state = 'sending'
-      WHERE id = ? AND reviewed_at IS NOT NULL AND email_state IN ('pending', 'failed')
-    `).run(id);
-    if (!claimed.changes) return row.email_state;
-    const attachments = readReviewFiles.all(id).map(file => ({
-      filename: file.name, contentType: file.media_type, content: Buffer.from(file.content)
-    }));
-    try {
-      await sendReview({
-        email: row.email, title: lessonTitles.get(row.lesson_id), note: row.review_note, attachments,
-        messageId: '<homework-' + row.id + '@studyquest.local>'
-      });
-    } catch {
-      setMailState.run('failed', id);
-      return 'failed';
-    }
-    setMailState.run('sent', id);
-    return 'sent';
-  }
-
   router.post('/review/:id', requireReviewer, json, validateBody, async (req, res) => {
     const id = req.params.id;
     const row = byId.get(id);
@@ -175,6 +155,10 @@ function createHomework({ db, accountFor, canReview, sendReview, mailMode }) {
       `).run(note, Date.now(), req.account.id, id);
       if (!saved.changes) badRequest(409, 'Работа уже проверена. Обнови список.');
       saveFiles(id, 'review', files);
+      db.prepare(`
+        UPDATE homework_checks SET phase = 'finished', lease_id = NULL, lease_until = 0
+        WHERE homework_id = ?
+      `).run(id);
     });
     res.json({ emailState: await deliver(id) });
   });

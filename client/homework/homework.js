@@ -48,13 +48,34 @@
 
   function showWork(panel, work) {
     if (!work.reviewedAt) {
-      panel.innerHTML = '<h4>Работа отправлена</h4><p>Преподаватель ещё не проверил её.</p><ul class="homework-files"></ul>';
+      panel.innerHTML = '<h4>Работа отправлена</h4><p role="status"></p><ul class="homework-files"></ul>';
+      const status = panel.querySelector('p');
+      status.textContent = 'Работа ждёт проверки преподавателем.';
+      if (work.checkPhase === 'review') status.textContent = 'StudyQuest проверяет решение. Разбор появится здесь и придёт на почту.';
+      if (work.checkPhase === 'manual') status.textContent = 'Автоматическая проверка не дала надёжного разбора. Работа ждёт проверки преподавателем.';
       addLinks(panel.querySelector('ul'), work.submittedFiles);
       return;
     }
-    panel.innerHTML = '<h4>Работа проверена</h4><p class="review-note"></p><ul class="homework-files"></ul>';
-    panel.querySelector('p').textContent = work.note;
+    panel.innerHTML = '<h4 role="status">Работа проверена</h4><p class="homework-status"></p><p class="review-note"></p><ul class="homework-files"></ul>';
+    if (work.reviewSource === 'automatic') panel.querySelector('h4').textContent = 'Автоматический разбор StudyQuest';
+    panel.querySelector('.review-note').textContent = work.note;
+    panel.querySelector('.homework-status').textContent =
+      work.emailState === 'sent' ? 'Разбор отправлен на твою почту.'
+        : work.checkPhase === 'deliver' ? 'Подготавливаем письмо с разбором.'
+          : work.emailState === 'failed' ? 'Письмо пока не доставлено. Разбор доступен здесь.' : '';
     addLinks(panel.querySelector('ul'), work.reviewedFiles);
+  }
+
+  function watchWork(panel, route, work) {
+    if (!['review', 'deliver'].includes(work.checkPhase)) return;
+    setTimeout(async () => {
+      if (!panel.isConnected) return;
+      let current = work;
+      try { current = (await request(route)).work || work; } catch {}
+      if (!panel.isConnected) return;
+      if (current.checkPhase !== work.checkPhase || current.emailState !== work.emailState) showWork(panel, current);
+      watchWork(panel, route, current);
+    }, 7000);
   }
 
   async function mount(lessonId, parent, completed) {
@@ -63,7 +84,7 @@
     panel.className = 'homework-delivery';
     if (!window.StudyQuestAccount?.account) {
       if (!completed) return;
-      panel.innerHTML = '<h4>Отправка преподавателю</h4><button type="button" class="account-link">Войти для отправки работы</button>';
+      panel.innerHTML = '<h4>Отправка на проверку</h4><button type="button" class="account-link">Войти для отправки работы</button>';
       const button = panel.querySelector('button');
       button.addEventListener('click', () => window.StudyQuestAccount.open('login', button));
       parent.append(panel);
@@ -74,10 +95,12 @@
     parent.append(panel);
     const route = 'lessons/' + encodeURIComponent(lessonId);
     try {
-      const { work } = await request(route);
+      const { work, autoReview } = await request(route);
       if (!panel.isConnected) return;
-      if (work) showWork(panel, work);
-      else if (completed) showForm(panel, parent, route);
+      if (work) {
+        showWork(panel, work);
+        watchWork(panel, route, work);
+      } else if (completed) showForm(panel, parent, route, autoReview);
       else panel.remove();
     } catch (error) {
       panel.replaceChildren();
@@ -92,18 +115,27 @@
     } finally { panel.removeAttribute('aria-busy'); }
   }
 
-  function showForm(panel, parent, route) {
-    panel.innerHTML = `<h4>Отправка преподавателю</h4>
-      <form class="review-fields">
-        <label>Приложить файл или фото
-          <input type="file" name="files" multiple accept=".pdf,.png,.jpg,.jpeg">
+  function showForm(panel, parent, route, autoReview) {
+    panel.innerHTML = `<h4>Отправка на проверку</h4>
+      <form class="review-fields homework-send-form">
+        <label class="homework-file-control">
+          <span class="homework-file-label">Приложить файл или фото</span>
+          <span class="homework-file-action">Прикрепить файл</span>
+          <input type="file" name="files" multiple accept=".pdf,.png,.jpg,.jpeg" aria-describedby="homework-file-hint">
         </label>
-        <p class="field-hint">До четырёх PDF, PNG или JPG по 10 МБ, всего до 16 МБ. Если отправляешь фото, пиши разборчиво и сними страницу целиком.</p>
+        <p class="homework-file-names" role="status"></p>
+        <p id="homework-file-hint" class="field-hint">До четырёх PDF, PNG или JPG по 10 МБ, всего до 16 МБ. Если отправляешь фото, пиши разборчиво и сними страницу целиком.</p>
         <p>Можно приложить файлы, отправить текст из поля «Твоё решение» или добавить и то и другое.</p>
+        ${autoReview ? '<p>StudyQuest проверит работу автоматически. Разбор придёт на подтверждённую почту.</p>' : ''}
         <button class="button button-primary" type="submit">Отправить на проверку</button>
         <p class="homework-status" role="status"></p>
       </form>`;
     const form = panel.querySelector('form');
+    const fileInput = form.elements.files;
+    const fileNames = form.querySelector('.homework-file-names');
+    fileInput.addEventListener('change', () => {
+      fileNames.textContent = Array.from(fileInput.files, file => file.name).join(', ');
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const button = form.querySelector('button');
@@ -112,10 +144,13 @@
       button.disabled = true;
       status.textContent = 'Отправляем работу…';
       try {
-        const files = await packFiles(form.elements.files.files);
+        const files = await packFiles(fileInput.files);
         const answer = parent.querySelector('#homework-answer')?.value || '';
         const { work } = await request(route, { answer, files });
-        if (panel.isConnected) showWork(panel, work);
+        if (panel.isConnected) {
+          showWork(panel, work);
+          watchWork(panel, route, work);
+        }
       } catch (error) {
         status.textContent = message(error);
       } finally { button.disabled = false; }

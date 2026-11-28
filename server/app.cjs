@@ -7,6 +7,8 @@ const { openAccounts, SqliteSessions } = require('./database/accounts.cjs');
 const { createAuth, accountFromSession } = require('./auth/routes.cjs');
 const { createMailSender } = require('./mail/auth-mail.cjs');
 const { createHomework } = require('./homework/routes.cjs');
+const { createHomeworkWorker } = require('./homework/worker.cjs');
+const { createLocalReviewer } = require('./homework/local-review.cjs');
 
 const root = path.resolve(__dirname, '..');
 const publicFiles = [
@@ -18,9 +20,10 @@ const publicFiles = [
   'client/homework/homework.css', 'client/homework/homework.js', 'client/homework/review.js'
 ];
 
-function createApp({ db, sendCode, secret, publicOrigin, localMail = false, sendReview, reviewerEmails = [] }) {
+function createApp({ db, sendCode, secret, publicOrigin, localMail = false, sendReview, reviewerEmails = [], autoReview = false }) {
   const origin = new URL(publicOrigin);
   const secure = origin.protocol === 'https:';
+  const devTunnel = origin.hostname.endsWith('.devtunnels.ms');
   if (origin.href !== origin.origin + '/' || (!secure && origin.origin !== 'http://' + origin.host)) {
     throw new Error('PUBLIC_ORIGIN должен содержать только адрес сайта (HTTP или HTTPS).');
   }
@@ -33,7 +36,8 @@ function createApp({ db, sendCode, secret, publicOrigin, localMail = false, send
   app.disable('x-powered-by');
   if (secure) app.set('trust proxy', 'loopback');
   app.use((req, res, next) => {
-    if (req.get('host') !== origin.host || (secure && !req.secure)) {
+    // The tunnel passes the public host through the trusted loopback proxy.
+    if (req.host !== origin.host || (secure && !req.secure)) {
       return res.status(421).send('Открой StudyQuest по адресу ' + origin.origin + '.');
     }
     res.set('X-Content-Type-Options', 'nosniff');
@@ -48,9 +52,20 @@ function createApp({ db, sendCode, secret, publicOrigin, localMail = false, send
     resave: false, saveUninitialized: false,
     cookie: { ...cookieOptions, maxAge: 7 * 24 * 60 * 60_000 }
   });
+  function fromPublicPage(req) {
+    const source = req.get('origin');
+    if (source === origin.origin) return true;
+    const localHost = 'localhost:' + req.socket.localPort;
+    if (!devTunnel || req.get('host') !== localHost || source !== 'http://' + localHost) return false;
+    // Dev Tunnels rewrites a matching Origin and preserves the browser's public Referer.
+    const fetchSite = req.get('sec-fetch-site');
+    if (fetchSite && fetchSite !== 'same-origin') return false;
+    try { return new URL(req.get('referer')).origin === origin.origin; }
+    catch { return false; }
+  }
   function apiGuard(req, res, next) {
     res.set('Cache-Control', 'no-store');
-    if (req.method === 'POST' && req.get('origin') !== origin.origin) {
+    if (req.method === 'POST' && !fromPublicPage(req)) {
       return res.status(403).json({ error: 'Обнови страницу и повтори действие.' });
     }
     if (req.method === 'POST' && !req.is('application/json')) {
@@ -67,7 +82,7 @@ function createApp({ db, sendCode, secret, publicOrigin, localMail = false, send
 
   if (sendReview) {
     const mailMode = localMail ? 'local' : 'smtp';
-    app.use('/api/homework', apiGuard, sessionMiddleware, createHomework({ db, accountFor, canReview, sendReview, mailMode }));
+    app.use('/api/homework', apiGuard, sessionMiddleware, createHomework({ db, accountFor, canReview, sendReview, mailMode, autoReview }));
     app.get('/homework/review', sessionMiddleware, (req, res) => {
       if (!canReview(accountFor(req)?.email)) return res.status(403).type('text').send('Войди в аккаунт преподавателя StudyQuest.');
       res.set('Cache-Control', 'no-store').sendFile(path.join(root, 'client/homework/review.html'));
@@ -139,11 +154,23 @@ async function start() {
   }
   const reviewerEmails = (process.env.HOMEWORK_REVIEWER_EMAILS || defaultReviewer)
     .split(',').map(email => email.trim().toLowerCase()).filter(Boolean);
-  const app = createApp({ db, sendCode, secret, publicOrigin, localMail, sendReview: sendCode.review, reviewerEmails });
+  const check = !localMail && process.env.HOMEWORK_AI_MODEL ? createLocalReviewer({
+    model: process.env.HOMEWORK_AI_MODEL, pdfTool: process.env.HOMEWORK_PDF_TOOL
+  }) : null;
+  const app = createApp({
+    db, sendCode, secret, publicOrigin, localMail, sendReview: sendCode.review, reviewerEmails, autoReview: Boolean(check)
+  });
   app.listen(port, '127.0.0.1', () => {
     db.prepare("UPDATE homework SET email_state = 'failed' WHERE email_state = 'sending'").run();
     console.log('StudyQuest: ' + publicOrigin + '/');
     if (localMail) console.log('Локальная почта: коды появятся в этом терминале.');
+    if (check) {
+      const runOne = createHomeworkWorker({ db, check, sendReview: sendCode.review });
+      const tick = () => runOne().catch(() => console.error('Не удалось обработать очередь проверки.'));
+      setInterval(tick, 2500).unref();
+      console.log('Автоматическая проверка домашних работ включена.');
+      void tick();
+    }
   });
 }
 

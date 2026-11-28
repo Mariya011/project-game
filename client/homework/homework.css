@@ -22,3 +22,46 @@
 .review-fields textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #90aeb9; resize: vertical; }
 .review-fields button { justify-self: start; min-height: 44px; border: 0; }
 .review-pages { display: flex; gap: 8px; margin-top: 16px; }
+
+.homework-file-action, .homework-file-names { display: none; }
+
+@media (max-width: 760px) {
+  .homework-send-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .homework-send-form > p { grid-column: 1 / -1; }
+  .homework-file-control, .homework-send-form > button[type="submit"] {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .homework-file-control {
+    position: relative;
+    align-items: center;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    color: var(--green);
+  }
+  .homework-file-control:focus-within {
+    outline: 3px solid #397DB7;
+    outline-offset: 3px;
+  }
+  .homework-file-control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .homework-send-form > button[type="submit"] { grid-area: 1 / 2; }
+  .homework-file-label { display: none; }
+  .homework-file-action, .homework-file-names:not(:empty) { display: block; }
+  .homework-file-names {
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}

@@ -64,6 +64,15 @@ function openAccounts(filename) {
       content BLOB NOT NULL
     ) STRICT;
     CREATE INDEX IF NOT EXISTS homework_files_by_work ON homework_files(homework_id, kind);
+    CREATE TABLE IF NOT EXISTS homework_checks (
+      homework_id TEXT PRIMARY KEY REFERENCES homework(id),
+      phase TEXT NOT NULL DEFAULT 'review' CHECK (phase IN ('review', 'deliver', 'finished', 'manual')),
+      attempts INTEGER NOT NULL DEFAULT 0,
+      run_after INTEGER NOT NULL DEFAULT 0,
+      lease_id TEXT,
+      lease_until INTEGER NOT NULL DEFAULT 0
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS homework_checks_due ON homework_checks(phase, run_after);
   `);
   return db;
 }

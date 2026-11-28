@@ -62,22 +62,27 @@ function createMailSender({ from, localMail, gmailCredentials, ...configuration 
   const transport = gmailCredentials
     ? createGmailTransport({ credentials: gmailCredentials, from })
     : createSmtpTransport(configuration);
+  const sender = { name: 'Study Quest', address: from };
+  const automatic = { 'Auto-Submitted': 'auto-generated' };
+  const noReply = 'Это автоматическое письмо. Ответы на него не обрабатываются.';
   const send = async ({ purpose, email, code }) => {
     const action = purpose === 'register' ? 'Подтверждение регистрации' : 'Смена пароля';
     await transport.sendMail({
-      from, to: { address: email, name: '' }, subject: 'StudyQuest — ' + action,
-      text: action + '. Твой код StudyQuest: ' + code + '. Он действует 10 минут.'
+      from: sender, to: { address: email, name: '' }, subject: 'Study Quest — ' + action,
+      text: action + '. Твой код Study Quest: ' + code + '. Он действует 10 минут.\n\n' + noReply,
+      headers: automatic
     });
   };
-  send.review = async ({ email, title, note, attachments, messageId }) => {
+  send.review = async ({ email, title, note, attachments, messageId, source }) => {
     const text = [
       'Домашняя работа по уроку «' + title + '» проверена.',
-      note ? 'Комментарий преподавателя:\n' + note : '',
-      attachments.length ? 'Проверенные файлы приложены к письму.' : ''
+      note ? (source === 'automatic' ? 'Автоматический разбор Study Quest:\n' : 'Комментарий преподавателя:\n') + note : '',
+      attachments.length ? 'Проверенные файлы приложены к письму.' : '',
+      noReply
     ].filter(Boolean).join('\n\n');
     const result = await transport.sendMail({
-      from, to: { address: email, name: '' }, subject: 'StudyQuest — проверена домашняя работа', text,
-      attachments, messageId
+      from: sender, to: { address: email, name: '' }, subject: 'Study Quest — проверена домашняя работа', text,
+      attachments, messageId, headers: automatic
     });
     if (!result.accepted?.length) throw new Error('Почтовый сервис не принял получателя.');
   };
