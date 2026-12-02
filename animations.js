@@ -55,7 +55,7 @@
     track(gsap.fromTo(element.querySelector('.result-medal'),{scale:.65,rotation:-12},{scale:1,rotation:0,duration:.6,ease:'back.out(1.4)',clearProps:'all'}));
   }
   function upgrade(subject) {
-    const island=document.querySelector(`.selected-art.${subject}`)||document.querySelector(`.island[data-subject="${subject}"]`);
+    const island=document.querySelector(`.shop-island.${subject}`)||document.querySelector(`.island[data-subject="${subject}"]`);
     if (!island || reduce() || !window.gsap) return;
     track(gsap.fromTo(island.querySelector('.island-picture'),{scale:.92},{scale:1,duration:.8,ease:'back.out(1.8)',clearProps:'transform'}));
   }

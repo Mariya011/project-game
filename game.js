@@ -4,13 +4,18 @@
   const { lessons, subjects, difficulty } = data;
   const challenges = typeof module === 'object' && module.exports ? require('./challenges.js') : root.StudyQuestChallenges;
   const lessonById = new Map(lessons.map(lesson => [lesson.id, lesson]));
-  const upgradeNames = ['Зелёный сад', 'Флаги открытий', 'Маяк знаний'];
-  const upgradeCosts = [3, 6, 10];
+  const decorations = [
+    { id: 'garden', name: 'Цветущая роща', cost: 3, icon: 'leaf', description: 'Деревья и цветы оживляют края острова.' },
+    { id: 'path', name: 'Каменная дорожка', cost: 6, icon: 'map', description: 'На площадке появляются мощёная тропа и детали у входа.' },
+    { id: 'hall', name: 'Дом знаний', cost: 10, icon: 'book', description: 'На острове появится здание с освещёнными окнами.' }
+  ];
+  const decorationIds = decorations.map(item => item.id);
+  const lessonStars = [0, 1, 1, 2, 3];
   function localDay(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   }
   function newDaily(day) { return { day, lessons: [], homework: [], claimed: [], hardAnswers: [], bonuses: [], perfect: [], purchases: [], goalSet: null }; }
-  function create(day = localDay()) { return { version: 1, completed: {}, homework: {}, stars: 0, upgrades: Object.fromEntries(subjects.map(s => [s.id,0])), daily: newDaily(day) }; }
+  function create(day = localDay()) { return { version: 2, completed: {}, homework: {}, stars: 0, upgrades: Object.fromEntries(subjects.map(s => [s.id, []])), daily: newDaily(day) }; }
   function normalize(raw, day = localDay()) {
     const state = create(day);
     if (!raw || typeof raw !== 'object') return state;
@@ -24,7 +29,12 @@
       if (state.completed[lesson.id] && !state.homework[lesson.id]) state.homework[lesson.id] = { draft:'', submittedAt:null };
     }
     state.stars = Number.isSafeInteger(raw.stars) && raw.stars >= 0 ? Math.min(raw.stars,100000) : 0;
-    for (const s of subjects) state.upgrades[s.id] = Number.isInteger(raw.upgrades?.[s.id]) ? Math.max(0,Math.min(3,raw.upgrades[s.id])) : 0;
+    for (const subject of subjects) {
+      const stored = raw.upgrades?.[subject.id];
+      state.upgrades[subject.id] = Number.isInteger(stored)
+        ? decorationIds.slice(0, Math.max(0, Math.min(decorationIds.length, stored)))
+        : decorationIds.filter(id => Array.isArray(stored) && stored.includes(id));
+    }
     if (raw.daily?.day === day) {
       state.daily.lessons = [...new Set(Array.isArray(raw.daily.lessons) ? raw.daily.lessons.filter(id => lessonById.has(id) && state.completed[id]) : [])];
       state.daily.homework = [...new Set(Array.isArray(raw.daily.homework) ? raw.daily.homework.filter(id => state.homework[id]?.submittedAt) : [])];
@@ -56,16 +66,16 @@
   function goals(state, day = localDay()) {
     rollover(state, day);
     const n = [...day].reduce((sum,c) => sum + c.charCodeAt(0),0);
-    if(!state.daily.goalSet)state.daily.goalSet=n%3===0?'practice':n%3===1&&subjects.some(s=>state.upgrades[s.id]<3)?'upgrade':'perfect';
+    if(!state.daily.goalSet)state.daily.goalSet=n%3===0?'practice':n%3===1&&subjects.some(s=>state.upgrades[s.id].length<decorations.length)?'upgrade':'perfect';
     const third={
       // Сохраняем идентификатор и прогресс цели, чтобы не начислить награду повторно.
-      practice:{id:'v2-homework',title:'Практика до конца',description:'Реши все задания практики одного уровня',target:1,value:Math.max(state.daily.lessons.length,state.daily.homework.length),reward:5,action:'lesson'},
-      upgrade:{id:'v2-upgrade',title:'Сделай остров своим',description:'Добавь одно улучшение на любом острове',target:1,value:state.daily.purchases.length,reward:5,action:'decor'},
-      perfect:{id:'v2-perfect',title:'Точность с первой попытки',description:'Реши все задания практики без ошибок с первой проверки',target:1,value:state.daily.perfect.length,reward:5,action:'lesson'}
+      practice:{id:'v2-homework',title:'Практика до конца',description:'Реши все задания практики одного уровня',target:1,value:Math.max(state.daily.lessons.length,state.daily.homework.length),reward:3,action:'lesson'},
+      upgrade:{id:'v2-upgrade',title:'Сделай остров своим',description:'Купи любое украшение на острове',target:1,value:state.daily.purchases.length,reward:1,action:'decor'},
+      perfect:{id:'v2-perfect',title:'Точность с первой попытки',description:'Реши все задания практики без ошибок с первой проверки',target:1,value:state.daily.perfect.length,reward:3,action:'lesson'}
     }[state.daily.goalSet];
     return [
-      {id:'v2-bonus',title:'За пределами урока',description:'Реши дополнительную задачу на любом острове',target:1,value:state.daily.bonuses.length,reward:3,action:'bonus'},
-      {id:'v2-hard',title:'Вызов для ума',description:'Верно реши три разных задания сложных или экспертных уровней',target:3,value:state.daily.hardAnswers.length,reward:4,action:'hard'},
+      {id:'v2-bonus',title:'За пределами урока',description:'Реши дополнительную задачу на любом острове',target:1,value:state.daily.bonuses.length,reward:2,action:'bonus'},
+      {id:'v2-hard',title:'Вызов для ума',description:'Верно реши три разных задания сложных или экспертных уровней',target:3,value:state.daily.hardAnswers.length,reward:2,action:'hard'},
       third
     ].map(goal => ({ ...goal, value:Math.min(goal.value,goal.target), claimed:state.daily.claimed.includes(goal.id) }));
   }
@@ -86,10 +96,12 @@
     rollover(state,day);
     const before = totalXp(state), isNew = !state.completed[id];
     if (isNew) state.completed[id] = { at:day, firstTry:!!firstTry };
+    const stars = isNew ? lessonStars[lesson.difficulty] : 0;
+    state.stars += stars;
     if (!state.homework[id]) state.homework[id] = { draft:'', submittedAt:null };
     if (!state.daily.lessons.includes(id)) state.daily.lessons.push(id);
     if(firstTry&&!state.daily.perfect.includes(id))state.daily.perfect.push(id);
-    return { before, after:totalXp(state), xp:isNew ? difficulty[lesson.difficulty].xp : 0, isNew, awarded:awardGoals(state,day) };
+    return { before, after:totalXp(state), xp:isNew ? difficulty[lesson.difficulty].xp : 0, stars, isNew, awarded:awardGoals(state,day) };
   }
   function saveDraft(state,id,text) {
     if (!state.completed[id]) throw new Error('Сначала пройди урок');
@@ -106,17 +118,18 @@
     if (!state.daily.homework.includes(id)) state.daily.homework.push(id);
     return { isNew, awarded:awardGoals(state,day) };
   }
-  function buy(state,subjectId,day = localDay()) {
-    rollover(state,day);goals(state,day);
-    if (!subjects.some(s=>s.id===subjectId)) throw new Error('Остров не найден');
-    const tier = state.upgrades[subjectId];
-    if (tier >= upgradeCosts.length) throw new Error('Остров уже улучшен полностью');
-    const cost = upgradeCosts[tier];
-    if (state.stars < cost) throw new Error(`Нужно ещё ${cost-state.stars} звёзд`);
-    state.stars -= cost;
-    state.upgrades[subjectId]++;
-    state.daily.purchases.push(`${subjectId}:${tier+1}`);
-    return { tier:tier+1, cost, name:upgradeNames[tier], awarded:awardGoals(state,day) };
+  function buy(state, subjectId, decorationId, day = localDay()) {
+    if (!subjects.some(subject => subject.id === subjectId)) throw new Error('Остров не найден');
+    const item = decorations.find(decoration => decoration.id === decorationId);
+    if (!item) throw new Error('Украшение не найдено');
+    const owned = state.upgrades[subjectId];
+    if (owned.includes(decorationId)) throw new Error('Это украшение уже есть на острове');
+    if (state.stars < item.cost) throw new Error(`Не хватает звёзд: ${item.cost - state.stars}`);
+    goals(state, day);
+    state.stars -= item.cost;
+    owned.push(decorationId);
+    state.daily.purchases.push(`${subjectId}:${decorationId}`);
+    return { ...item, awarded: awardGoals(state, day) };
   }
   function recordAnswers(state,id,correctIndexes,day=localDay()) {
     rollover(state,day);const lesson=lessonById.get(id);
@@ -139,11 +152,13 @@
     if(task.type==='multi')correct=Array.isArray(value)&&JSON.stringify([...new Set(value.map(Number))].sort((a,b)=>a-b))===JSON.stringify(task.correct);
     else if(task.type==='order')correct=Array.isArray(value)&&JSON.stringify(value.map(String))===JSON.stringify(task.correct);
     else {const normalize=text=>String(text).trim().toLowerCase().replace(/ё/g,'е').replace(/,/g,'.').replace(/\s+/g,' ');correct=task.answers.some(answer=>normalize(answer)===normalize(value));}
-    if(!correct)return {correct:false,awarded:[]};
-    if(!state.daily.bonuses.includes(id))state.daily.bonuses.push(id);
-    return {correct:true,awarded:awardGoals(state,day)};
+    if(!correct)return {correct:false,stars:0,awarded:[]};
+    const stars = state.daily.bonuses.includes(id) ? 0 : 1;
+    if (stars) state.daily.bonuses.push(id);
+    state.stars += stars;
+    return {correct:true,stars,awarded:awardGoals(state,day)};
   }
-  const api = { localDay, create, normalize, rollover, totalXp, levelInfo, goals, complete, recordAnswers, bonusFor, solveBonus, saveDraft, submitHomework, buy, upgradeNames, upgradeCosts };
+  const api = { localDay, create, normalize, rollover, totalXp, levelInfo, goals, complete, recordAnswers, bonusFor, solveBonus, saveDraft, submitHomework, buy, decorations, lessonStars };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.StudyQuestGame = api;
 })(typeof window !== 'undefined' ? window : globalThis);
