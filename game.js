@@ -5,9 +5,14 @@
   const challenges = typeof module === 'object' && module.exports ? require('./challenges.js') : root.StudyQuestChallenges;
   const lessonById = new Map(lessons.map(lesson => [lesson.id, lesson]));
   const decorations = [
-    { id: 'garden', name: 'Цветущая роща', cost: 3, icon: 'leaf', description: 'Кроны и цветы по краям острова становятся ярче.' },
-    { id: 'path', name: 'Каменная дорожка', cost: 6, icon: 'map', description: 'Мощёная тропа становится светлее и лучше видна среди травы.' },
-    { id: 'hall', name: 'Огни Дома знаний', cost: 10, icon: 'book', description: 'В окнах загорается тёплый свет.' }
+    { id: 'garden', name: 'Цветущая роща', cost: 3, icon: 'leaf', description: 'По краям острова вырастут два дерева с цветами.' },
+    { id: 'path', name: 'Каменная дорожка', cost: 6, icon: 'map', description: 'От входа через лужайку пройдёт мощёная дорожка.' },
+    { id: 'hall', name: 'Украшение двора', cost: 10, icon: 'book', subjects: {
+      math: 'На лужайке появятся фиолетовые кристаллы.',
+      physics: 'Перед обсерваторией появится астрономическая сфера.',
+      russian: 'Рядом с библиотекой появится раскрытая книга на постаменте.',
+      informatics: 'Возле лаборатории появится серверная стойка.'
+    } }
   ];
   const decorationIds = decorations.map(item => item.id);
   const lessonStars = [0, 1, 1, 2, 3];

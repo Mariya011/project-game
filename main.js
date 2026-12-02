@@ -146,7 +146,7 @@
       const action = purchased
         ? `<span class="decoration-owned" tabindex="-1" data-owned-decoration="${item.id}">${icon("check")} На острове</span>`
         : `<button type="button" class="button ${missing ? "button-muted" : "button-primary"}" data-upgrade="${item.id}" aria-label="Купить «${esc(item.name)}» за ${item.cost} ${item.cost === 3 ? "звезды" : "звёзд"}" ${missing ? "disabled" : ""}>${missing ? "Не хватает " + missing + " ★" : "Купить за " + item.cost + " ★"}</button>`;
-      return `<li class="decoration-item ${purchased ? "is-owned" : ""}"><span class="decoration-icon">${icon(item.icon)}</span><div class="decoration-copy"><h4>${esc(item.name)}</h4><p>${esc(item.description)}</p></div>${action}</li>`;
+      return `<li class="decoration-item ${purchased ? "is-owned" : ""}"><span class="decoration-icon">${icon(item.icon)}</span><div class="decoration-copy"><h4>${esc(item.name)}</h4><p>${esc(item.subjects?.[selected] ?? item.description)}</p></div>${action}</li>`;
     }).join("");
     return `<section class="island-decor-shop"><div class="level-content-heading"><h3 tabindex="-1" id="decor-title">Укрась этот остров</h3><p>На острове ${owned.length} из ${G.decorations.length} · Баланс ${state.stars} ★</p></div><div class="shop-island ${selected}" aria-hidden="true"><span class="island-picture"></span></div><ul class="decoration-list">${catalogue}</ul>${owned.length < G.decorations.length ? `<button class="text-button" data-island-mode="bonus" type="button">Заработать звезду за задачу ${icon("arrow")}</button>` : ""}</section>`;
   }
